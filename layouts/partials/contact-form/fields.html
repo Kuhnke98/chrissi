@@ -1,0 +1,31 @@
+{{- $disabled := .disabled -}}
+{{- $path := .path -}}
+{{- range $index, $field := .fields -}}
+  {{- $name := $field.name | default (printf "field-%d" $index) -}}
+  {{- $type := $field.type | default "text" -}}
+  {{- $id := printf "contact-%s-%d-%s" $path $index ($name | urlize) -}}
+<div class="contact-form-field{{ if $field.wide }} contact-form-field-wide{{ end }}">
+  <label for="{{ $id }}">{{ $field.label }} {{ if $field.required }}<span aria-hidden="true">*</span>{{ else }}<span>(optional)</span>{{ end }}</label>
+  {{- if eq $type "textarea" }}
+  <textarea id="{{ $id }}" name="{{ $name }}" rows="{{ $field.rows | default 3 }}" data-contact-field data-required="{{ $field.required }}"{{ with $field.autocomplete }} autocomplete="{{ . }}"{{ end }}{{ if $disabled }} disabled{{ else if $field.required }} required{{ end }}></textarea>
+  {{- else if eq $type "select" }}
+  <select id="{{ $id }}" name="{{ $name }}" data-contact-field data-required="{{ $field.required }}"{{ if $disabled }} disabled{{ else if $field.required }} required{{ end }}>
+    <option value="">{{ $field.placeholder | default "Bitte auswählen" }}</option>
+    {{- range $field.options }}
+    <option value="{{ .value }}">{{ .label }}</option>
+    {{- end }}
+  </select>
+  {{- else }}
+  <input id="{{ $id }}" name="{{ $name }}" type="{{ $type }}" data-contact-field data-required="{{ $field.required }}"{{ with $field.autocomplete }} autocomplete="{{ . }}"{{ end }}{{ with $field.placeholder }} placeholder="{{ . }}"{{ end }}{{ if $disabled }} disabled{{ else if $field.required }} required{{ end }}>
+  {{- end }}
+</div>
+  {{- if and (eq $type "select") $field.options }}
+    {{- range $optionIndex, $option := $field.options }}
+      {{- with $option.fields }}
+<div class="contact-form-branch contact-form-grid" data-contact-branch data-parent-select="{{ $id }}" data-parent-value="{{ $option.value }}" hidden>
+  {{- partial "contact-form/fields.html" (dict "fields" . "disabled" true "path" (printf "%s-%d-%s" $id $optionIndex ($option.value | urlize))) -}}
+</div>
+      {{- end }}
+    {{- end }}
+  {{- end }}
+{{- end }}

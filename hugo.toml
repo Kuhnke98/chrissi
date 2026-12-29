@@ -1,0 +1,83 @@
+baseURL = "https://example.org/"
+title = "Musterfirma – Willkommen"
+theme = "FixIt"
+languageCode = "de-DE"
+defaultContentLanguage = "de"
+enableRobotsTXT = true
+
+[languages.de]
+  languageName = "Deutsch"
+  weight = 1
+
+[params]
+  version = "0.2.18"
+  description = "Ein Beispielauftritt für eine moderne Musterfirma."
+  keywords = ["Musterfirma", "Beispiel", "Hugo", "FixIt"]
+  defaultTheme = "auto"
+  dateFormat = "02.01.2006"
+
+  [params.cookieconsent]
+    enable = false
+
+  [params.customFilePath]
+    footer = "custom/footer.html"
+
+  [params.author]
+    name = "Musterfirma"
+    email = "hallo@example.org"
+
+  [params.home]
+    [params.home.profile]
+      enable = true
+      title = "Musterfirma"
+      subtitle = "Gute Ideen. Klare Lösungen. Ein starker Auftritt."
+      typeit = false
+      social = false
+
+    [params.home.posts]
+      enable = true
+      paginate = 3
+
+[[menu.main]]
+  identifier = "home"
+  name = "Start"
+  url = "/"
+  weight = 1
+
+[[menu.main]]
+  identifier = "leistungen"
+  name = "Leistungen"
+  url = "/leistungen/"
+  weight = 2
+
+[[menu.main]]
+  identifier = "ueber-uns"
+  name = "Über uns"
+  url = "/ueber-uns/"
+  weight = 3
+
+[[menu.main]]
+  parent = "leistungen"
+  identifier = "webdesign"
+  name = "Webdesign & Umsetzung"
+  url = "/leistungen/webdesign/"
+  weight = 1
+
+[[menu.main]]
+  parent = "leistungen"
+  identifier = "beratung"
+  name = "Beratung & Strategie"
+  url = "/leistungen/beratung/"
+  weight = 2
+
+[[menu.main]]
+  identifier = "kontakt"
+  name = "Kontakt"
+  url = "/kontakt/"
+  weight = 4
+
+[[menu.main]]
+  identifier = "posts"
+  name = "Blog"
+  url = "/posts/"
+  weight = 5
