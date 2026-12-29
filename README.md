@@ -39,9 +39,17 @@ Unter Linux/macOS lautet der entsprechende Befehl `./hugo-wrapper.sh --minify`. 
 
 Für die Wrapper ist beim erstmaligen Herunterladen eine Internetverbindung zu GitHub erforderlich. Nachdem Hugo und das Theme lokal vorliegen, können sie ohne erneuten Download verwendet werden.
 
+## Automatisch auf GitHub Pages veröffentlichen
+
+Die Workflow-Datei `.github/workflows/pages.yml` baut die Website mit Hugo Extended `0.123.7` und veröffentlicht sie auf GitHub Pages, wenn ein Commit auf `main` landet. Pull Requests gegen `main` werden gebaut und geprüft, aber nicht veröffentlicht. Ein Build kann außerdem im GitHub-Reiter **Actions** über **Build and deploy Hugo site to GitHub Pages** → **Run workflow** manuell gestartet werden.
+
+Für dieses öffentliche Repository sind GitHub Actions und GitHub Pages im kostenlosen GitHub-Tarif nutzbar. Aktiviere im Repository unter **Settings → Pages → Build and deployment** als Quelle **GitHub Actions**. Nach dem ersten erfolgreichen Deployment ist die Projektwebsite unter <https://kuhnke98.github.io/chrissi/> erreichbar; der Workflow übernimmt die Pages-Basis-URL automatisch in den Hugo-Build, sodass Ressourcen und Seitenlinks auch unter diesem Unterpfad funktionieren.
+
+GitHub Pages stellt die Website öffentlich bereit. Ersetze vor der Veröffentlichung alle Platzhalter und vervollständige sowie prüfe insbesondere Impressum und Datenschutzerklärung. Das Kontaktformular versendet standardmäßig nichts. Wird später in `data/kontaktformular.toml` ein echter Formular-Endpunkt eingetragen, sendet der veröffentlichte Build Formulareingaben an diesen Dienst; prüfe dessen Datenschutzbedingungen und die Datenschutzerklärung, bevor du das aktivierst.
+
 ## Inhalte anpassen
 
-- `hugo.toml`: Seitentitel, Basis-URL, Sprache, Navigationsmenü und FixIt-Darstellung ändern. Ersetze vor der Veröffentlichung `https://example.org/` durch die echte Website-Adresse.
+- `hugo.toml`: Seitentitel, Basis-URL, Sprache, Navigationsmenü und FixIt-Darstellung ändern. Der GitHub-Pages-Workflow überschreibt die Basis-URL automatisch; für andere Veröffentlichungsziele muss sie auf deren echte Website-Adresse gesetzt werden.
 - `content/`: Seiten und Beiträge bearbeiten oder weitere Markdown-Dateien hinzufügen. Beispielseiten für Leistungen, Über uns, Kontakt, Blog, Impressum und Datenschutz sind bereits enthalten.
 - `static/images/`: Eigene Bilder ablegen und in Markdown mit einem Pfad wie `/images/foto.jpg` einbinden. Für den Start sind keine Bilder erforderlich.
 - `hugo-wrapper.cmd server` bzw. `./hugo-wrapper.sh server`: Änderungen lokal prüfen; mit `--minify` den Veröffentlichungs-Build erzeugen.
