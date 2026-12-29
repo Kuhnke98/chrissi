@@ -1,3 +1,5 @@
+# Leer oder als Text "null": nur lokaler Testdialog, kein Versand.
+# Eine Anbieter-URL aktiviert den POST-Versand auch in der lokalen Hugo-Vorschau.
 action = ""
 
 [[fields]]
