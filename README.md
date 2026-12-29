@@ -41,7 +41,9 @@ Für die Wrapper ist beim erstmaligen Herunterladen eine Internetverbindung zu G
 
 ## Automatisch auf GitHub Pages veröffentlichen
 
-Die Workflow-Datei `.github/workflows/pages.yml` baut die Website mit Hugo Extended `0.123.7` und veröffentlicht sie auf GitHub Pages, wenn ein Commit auf `main` landet. Pull Requests gegen `main` werden gebaut und geprüft, aber nicht veröffentlicht. Ein Build kann außerdem im GitHub-Reiter **Actions** über **Build and deploy Hugo site to GitHub Pages** → **Run workflow** manuell gestartet werden.
+Die Workflow-Datei `.github/workflows/pages.yml` baut die Website mit Hugo Extended `0.123.7` und veröffentlicht sie auf GitHub Pages, wenn ein Commit auf `main` landet. Pull Requests gegen `main` werden gebaut und geprüft, aber nicht veröffentlicht; für sie wird auch kein Pages-Artefakt hochgeladen. Ein Build kann außerdem im GitHub-Reiter **Actions** über **Build and deploy Hugo site to GitHub Pages** → **Run workflow** manuell gestartet werden.
+
+Der Workflow cached die Hugo-Binärdatei anhand von Betriebssystem, Architektur und Hugo-Version sowie FixIt anhand des Hashes von `hugo-wrapper.sh` (dort ist die Theme-Version festgelegt). Bei einem Cache-Treffer werden diese Dateien wiederverwendet; nach einem Versionswechsel oder abgelaufenen/fehlenden Cache lädt der Build sie erneut herunter. GitHub-Runner selbst sind weiterhin frisch pro Job, aber Pull-Request-Läufe brechen Deployments nicht mehr durch gegenseitige Concurrency-Abbrüche ab.
 
 Für dieses öffentliche Repository sind GitHub Actions und GitHub Pages im kostenlosen GitHub-Tarif nutzbar. Aktiviere im Repository unter **Settings → Pages → Build and deployment** als Quelle **GitHub Actions**. Nach dem ersten erfolgreichen Deployment ist die Projektwebsite unter <https://kuhnke98.github.io/chrissi/> erreichbar; der Workflow übernimmt die Pages-Basis-URL automatisch in den Hugo-Build, sodass Ressourcen und Seitenlinks auch unter diesem Unterpfad funktionieren.
 

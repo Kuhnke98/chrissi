@@ -9,11 +9,14 @@ on:
       - main
   workflow_dispatch:
 
+env:
+  HUGO_VERSION: 0.123.7
+
 permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: pages-${{ github.event_name == 'pull_request' && github.event.pull_request.number || 'deploy' }}
   cancel-in-progress: true
 
 jobs:
@@ -26,20 +29,35 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Cache Hugo Extended
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/hugo/${{ env.HUGO_VERSION }}
+          key: hugo-${{ runner.os }}-${{ runner.arch }}-${{ env.HUGO_VERSION }}
+
+      - name: Cache FixIt theme
+        uses: actions/cache@v4
+        with:
+          path: themes/FixIt
+          key: fixit-${{ runner.os }}-${{ hashFiles('hugo-wrapper.sh') }}
+
       - name: Configure GitHub Pages
         id: pages
         uses: actions/configure-pages@v5
 
       - name: Install Hugo Extended
-        env:
-          HUGO_VERSION: 0.123.7
         run: |
-          curl --fail --location --silent --show-error \
-            "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.tar.gz" \
-            --output "$RUNNER_TEMP/hugo.tar.gz"
-          tar -xzf "$RUNNER_TEMP/hugo.tar.gz" -C "$RUNNER_TEMP" hugo
-          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
-          hugo version
+          HUGO_DIR="$HOME/.cache/hugo/$HUGO_VERSION"
+          HUGO_BIN="$HUGO_DIR/hugo"
+          if [ ! -x "$HUGO_BIN" ]; then
+            mkdir -p "$HUGO_DIR"
+            curl --fail --location --silent --show-error \
+              "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.tar.gz" \
+              --output "$RUNNER_TEMP/hugo.tar.gz"
+            tar -xzf "$RUNNER_TEMP/hugo.tar.gz" -C "$HUGO_DIR" hugo
+          fi
+          echo "$HUGO_DIR" >> "$GITHUB_PATH"
+          "$HUGO_BIN" version
 
       - name: Build site
         env:
@@ -47,6 +65,7 @@ jobs:
         run: ./hugo-wrapper.sh --baseURL "$BASE_URL" --minify
 
       - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./public
