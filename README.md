@@ -25,6 +25,19 @@ chmod +x ./hugo-wrapper.sh
 ./hugo-wrapper.sh server
 ```
 
+Für die Vorschau auf einem Handy im selben WLAN ermittle zuerst die lokale IPv4-Adresse des PCs:
+
+- **Linux:** `ip -4 addr show` ausführen und die `inet`-Adresse der WLAN- oder LAN-Verbindung ablesen, ohne den Zusatz nach `/`.
+- **macOS:** `ipconfig getifaddr en0` ausführen. Falls keine Adresse erscheint, die verwendete Verbindung in den Netzwerkeinstellungen nachsehen.
+
+Beende einen bereits laufenden Vorschau-Server mit `Ctrl+C` und starte ihn mit dieser Adresse erneut, zum Beispiel:
+
+```sh
+./hugo-wrapper.sh server --bind 0.0.0.0
+```
+
+Ersetze `192.168.1.42` durch deine eigene IPv4-Adresse und öffne auf dem Handy `http://DEINE-IP:1313/`, zum Beispiel <http://192.168.1.42:1313/>. `0.0.0.0` ist nur die Bind-Adresse, keine Adresse für den Browser. Falls die Seite nicht erreichbar ist, prüfe, ob beide Geräte im selben Netzwerk sind und die Firewall eingehende Verbindungen auf Port `1313` erlaubt. Der Server ist damit für andere erreichbare Geräte im Netzwerk offen und verwendet unverschlüsseltes HTTP; starte ihn nur in vertrauenswürdigen Netzwerken und beende ihn anschließend mit `Ctrl+C`. Eine konfigurierte Formular-`action` versendet auch in dieser Vorschau echte Anfragen.
+
 Der Shell-Wrapper verwendet Hugo aus dem `PATH` und lädt FixIt `0.2.18` beim ersten Start nach `themes/FixIt/` herunter. Er benötigt weder Go noch Git. Der Hugo-Wrapper für Windows bringt seine festgelegte Hugo-Version selbst mit.
 
 ## Website bauen
