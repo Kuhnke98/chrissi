@@ -1,1 +1,85 @@
-# chrissi
+# Beispielwebsite mit Hugo und FixIt
+
+Dieses Repository enthält eine direkt baubare deutschsprachige Beispielwebsite mit dem Hugo-Theme [FixIt](https://github.com/hugo-fixit/FixIt). Texte und Kontaktdaten sind Platzhalter; eigene Texte, Bilder und Firmendaten können später ergänzt werden.
+
+## Website lokal anzeigen
+
+### Windows
+
+Voraussetzung ist Windows PowerShell, die unter Windows normalerweise bereits vorhanden ist. Öffne ein Terminal in diesem Verzeichnis und starte:
+
+```powershell
+./hugo-wrapper.cmd server
+```
+
+Rufe anschließend die von Hugo angezeigte Adresse auf (normalerweise <http://localhost:1313/>). Beende den Vorschau-Server mit `Ctrl+C`.
+
+Beim ersten Start lädt der Wrapper Hugo Extended `0.123.7` und FixIt `0.2.18` von GitHub herunter. Hugo wird lokal unter `.hugo/` und das Theme unter `themes/FixIt/` abgelegt; beide Verzeichnisse sind lokale Downloads und werden nicht versioniert. Bei späteren Aufrufen werden die vorhandenen Dateien wiederverwendet.
+
+### Linux und macOS
+
+Installiere Hugo Extended und `curl` sowie `tar`, mache den Wrapper ausführbar und starte die Vorschau:
+
+```sh
+chmod +x ./hugo-wrapper.sh
+./hugo-wrapper.sh server
+```
+
+Der Shell-Wrapper verwendet Hugo aus dem `PATH` und lädt FixIt `0.2.18` beim ersten Start nach `themes/FixIt/` herunter. Er benötigt weder Go noch Git. Der Hugo-Wrapper für Windows bringt seine festgelegte Hugo-Version selbst mit.
+
+## Website bauen
+
+Ohne `server` wird die fertige, statische Website in `public/` erzeugt:
+
+```powershell
+./hugo-wrapper.cmd --minify
+```
+
+Unter Linux/macOS lautet der entsprechende Befehl `./hugo-wrapper.sh --minify`. Der Inhalt von `public/` kann auf einem beliebigen statischen Webserver veröffentlicht werden. Für eine Vorschau mit Live-Neuladen verwende `server` statt `--minify`.
+
+Für die Wrapper ist beim erstmaligen Herunterladen eine Internetverbindung zu GitHub erforderlich. Nachdem Hugo und das Theme lokal vorliegen, können sie ohne erneuten Download verwendet werden.
+
+## Inhalte anpassen
+
+- `hugo.toml`: Seitentitel, Basis-URL, Sprache, Navigationsmenü und FixIt-Darstellung ändern. Ersetze vor der Veröffentlichung `https://example.org/` durch die echte Website-Adresse.
+- `content/`: Seiten und Beiträge bearbeiten oder weitere Markdown-Dateien hinzufügen. Beispielseiten für Leistungen, Über uns, Kontakt, Blog, Impressum und Datenschutz sind bereits enthalten.
+- `static/images/`: Eigene Bilder ablegen und in Markdown mit einem Pfad wie `/images/foto.jpg` einbinden. Für den Start sind keine Bilder erforderlich.
+- `hugo-wrapper.cmd server` bzw. `./hugo-wrapper.sh server`: Änderungen lokal prüfen; mit `--minify` den Veröffentlichungs-Build erzeugen.
+
+Die Leistungen sind im Menü Unterpunkte des Eintrags „Leistungen“: Am Desktop öffnet sich das Untermenü beim Darüberfahren mit der Maus; auf Mobilgeräten lässt es sich über den Pfeil neben dem Eintrag aufklappen. Der Menüeintrag „Leistungen“ selbst führt weiterhin zur Übersichtsseite. Weitere Einträge ergänzt du in `hugo.toml` mit `parent = "leistungen"` und einer URL zur jeweiligen Seite in `content/leistungen/`.
+
+## Kontaktformular
+
+Das Formular auf der Kontaktseite wird vollständig aus `data/kontaktformular.toml` aufgebaut; die übrigen Website-Einstellungen bleiben in `hugo.toml`. Die Reihenfolge der `[[fields]]`-Einträge in der separaten TOML-Datei bestimmt die Reihenfolge der Felder. Für jedes Feld legst du `name` (technischer Feldname für den Anbieter), `label`, `type` (`text`, `email`, `tel`, `textarea` oder `select`) und `required` (`true`/`false`) fest. Optional sind `autocomplete`, `placeholder`, `wide` und bei Textfeldern `rows`. Auswahlfelder bekommen ihre Einträge über `options` als Liste aus `{ value = "…", label = "…" }`.
+
+Jede Auswahloption kann wiederum eine Liste `fields` enthalten. Diese Felder erscheinen erst, wenn die zugehörige Option ausgewählt wurde; sie dürfen selbst wieder Dropdowns mit Optionen und Folgefeldern enthalten. So lassen sich beliebige Kaskaden und mehrere Felder pro Auswahl definieren. „Sonstige“ ist dabei kein Sonderfall mehr: Lege dafür einfach eine Option mit diesem Label und die gewünschten Folgefelder an. Beispiel für eine Kategorie mit Dropdown und mehreren Feldern unter „Reparatur“:
+
+```toml
+{ value = "motor", label = "Motor", fields = [
+  { name = "subcategory", label = "Thema", type = "select", required = true, options = [
+    { value = "reparatur", label = "Reparatur", fields = [
+      { name = "problem", label = "Was soll repariert werden?", type = "textarea", required = true, wide = true },
+      { name = "vehicle_model", label = "Fahrzeugmodell", type = "text", required = false },
+    ] },
+    { value = "sonstige", label = "Sonstige", fields = [
+      { name = "details", label = "Bitte beschreiben", type = "textarea", required = true, wide = true },
+    ] },
+  ] },
+] },
+```
+
+Füge das Beispiel innerhalb der `options = [`-Liste des Feldes `category` in `data/kontaktformular.toml` ein. Für solche Änderungen musst du weder Formularskript noch HTML-Template bearbeiten. Versteckte, nicht ausgewählte Zweige werden deaktiviert und ihre Inhalte beim Wechsel zurückgesetzt. Verwende eindeutige `name`-Werte für Felder, die gleichzeitig sichtbar sein können; in gegenseitig ausschließenden Zweigen darf derselbe Name wiederverwendet werden, wenn der Anbieter ein gemeinsames Feld erwartet. Prüfe, dass Feldnamen und -typen zum Formularanbieter passen. Bei Änderungen an Feldern oder erhobenen Daten musst du außerdem Datenschutzerklärung und Anbieter-Einstellungen anpassen.
+
+Standardmäßig ist kein Versanddienst eingerichtet. In `hugo-wrapper.cmd server` bzw. `./hugo-wrapper.sh server` und in einem Build ohne Versandziel zeigt „Senden“ nur einen lokalen Testdialog; die Angaben werden dabei weder übertragen noch gespeichert. Auch ein Build mit eingetragenem Versandziel bleibt in der lokalen Hugo-Vorschau im Testmodus. Erst ein normaler Build (ohne `server`) mit einer konfigurierten Formular-Endpunkt-URL sendet per POST an diesen Dienst.
+
+Trage dafür die vom Anbieter erhaltene Endpunkt-URL in `data/kontaktformular.toml` beim Eintrag `action` ein. Zum Beispiel bietet Formspree eine URL im Format `https://formspree.io/f/DEINE_FORMULAR_ID`; richte das Formular dort zuerst ein und beachte die Vorgaben des Anbieters. Der Empfänger-Dienst muss die Feldnamen akzeptieren und seine tatsächliche Bestätigung/Fehlerbehandlung bereitstellen; die Beispielwebsite behauptet nicht, eine Anfrage sei erfolgreich zugestellt worden. Ergänze vor Aktivierung die Datenschutzerklärung um Anbieter, Verarbeitungszweck, Rechtsgrundlage, Empfänger, Speicherfristen und mögliche Drittlandübermittlungen und prüfe die Anforderungen fachkundig. Keine echten personenbezogenen Daten in einem Testlauf verwenden.
+
+## Impressum, Datenschutz und Cookies
+
+Die Rechtsseiten sind **unvollständige Vorlagen**, keine Rechtsberatung und keine Bestätigung der Rechtskonformität. Ersetze sämtliche eckigen Klammer-Platzhalter und Beispielangaben durch die tatsächlichen Firmen-, Kontakt-, Hosting- und Verarbeitungsdaten; prüfe vor Veröffentlichung, welche Angaben für das konkrete Angebot erforderlich sind. Insbesondere Hostinganbieter, Server-Protokolle, Aufbewahrungsfristen, Auftragsverarbeitung, mögliche Drittlandtransfers und die zuständige Aufsichtsbehörde sind noch unbekannt. Lass die Inhalte fachkundig prüfen.
+
+Ein Cookie-Banner ist nicht pauschal für jede Website vorgeschrieben. Entscheidend ist, ob tatsächlich Cookies oder vergleichbare Endgerätespeicherungen bzw. Dienste eingesetzt werden, die eine vorherige Einwilligung erfordern. FixIts mitgelieferter Banner ist eine einfache allgemeine Hinweis-/Schließen-Funktion und keine differenzierte Einwilligungsverwaltung. Er ist in dieser Konfiguration abgeschaltet, weil keine Analyse- oder Werbedienste aktiviert sind und die Theme-Dateien lokal eingebunden werden. FixIt speichert jedoch die manuell gewählte helle/dunkle Darstellung in `localStorage`; das ist kein Cookie, muss aber im konkreten rechtlichen und technischen Zusammenhang berücksichtigt werden. Prüfe den veröffentlichten Build und das Verhalten des Hostings.
+
+Wenn später Analyse, Marketing, externe Schriften/CDNs, Videos, Karten, eingebettete soziale Medien oder andere nicht notwendige Dienste hinzukommen, prüfe die Rechtsgrundlage, aktualisiere die Datenschutzerklärung und setze – soweit erforderlich – eine geeignete Einwilligungsverwaltung ein, die diese Dienste bis zur Einwilligung blockiert. Ein bloßes Aktivieren des FixIt-Banners genügt dafür nicht automatisch.
+
+Die Beispieltexte und `hallo@example.org` sind nicht als echte Firmenangaben gedacht und müssen vor einer Veröffentlichung ersetzt werden. Die Theme-Dateien unter `themes/FixIt/` werden vom Wrapper heruntergeladen und sollten nicht direkt angepasst werden; eigene Anpassungen gehören in die Website-Konfiguration, den `content/`-Ordner und `layouts/partials/custom/`.

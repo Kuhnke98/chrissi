@@ -1,0 +1,33 @@
+{{- $form := .Site.Data.kontaktformular -}}
+{{- $action := $form.action | default "" -}}
+{{- $mode := "test" -}}
+{{- if and (not hugo.IsServer) $action -}}
+  {{- $mode = "live" -}}
+{{- end -}}
+<link rel="stylesheet" href="{{ "css/kontaktformular.css" | relURL }}">
+<div class="contact-form-container">
+  <form class="contact-form" method="post" data-contact-form data-mode="{{ $mode }}"{{ if eq $mode "live" }} action="{{ $action }}"{{ end }} aria-describedby="contact-form-note">
+    <p id="contact-form-note" class="contact-form-note">
+      {{- if eq $mode "live" -}}
+        Ihre Angaben werden an den eingerichteten Formularanbieter übermittelt.
+      {{- else -}}
+        Testmodus: Beim Senden erscheint nur eine Bestätigung. Ihre Angaben werden nicht übertragen oder gespeichert.
+      {{- end -}}
+    </p>
+
+    <div class="contact-form-grid">
+      {{- partial "contact-form/fields.html" (dict "fields" $form.fields "disabled" false "path" "root") -}}
+    </div>
+
+    <p class="contact-form-required-note"><span aria-hidden="true">*</span> Pflichtfeld</p>
+    <button class="contact-form-submit" type="submit" disabled>Anfrage senden</button>
+    <noscript><p class="contact-form-noscript">Zum Verwenden des Formulars muss JavaScript aktiviert sein. Im Testmodus werden keine Angaben versendet.</p></noscript>
+  </form>
+
+  <dialog class="contact-form-dialog" data-contact-dialog aria-labelledby="contact-dialog-title" aria-describedby="contact-dialog-message">
+    <h2 id="contact-dialog-title">Lokaler Testmodus</h2>
+    <p id="contact-dialog-message">Das Formular wurde getestet. Deine Angaben wurden nicht versendet und nicht gespeichert.</p>
+    <button type="button" data-contact-dialog-close>Schließen</button>
+  </dialog>
+</div>
+<script src="{{ "js/kontaktformular.js" | relURL }}" defer></script>

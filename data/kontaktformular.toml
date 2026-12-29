@@ -1,0 +1,95 @@
+action = ""
+
+[[fields]]
+name = "salutation"
+label = "Anrede"
+type = "select"
+required = false
+placeholder = "Keine Auswahl"
+options = [
+  { value = "Frau", label = "Frau" },
+  { value = "Herr", label = "Herr" },
+  { value = "Divers", label = "Divers" },
+  { value = "Keine Angabe", label = "Keine Angabe" },
+]
+
+[[fields]]
+name = "name"
+label = "Name"
+type = "text"
+required = true
+autocomplete = "name"
+
+[[fields]]
+name = "email"
+label = "E-Mail-Adresse"
+type = "email"
+required = true
+autocomplete = "email"
+
+[[fields]]
+name = "phone"
+label = "Telefonnummer"
+type = "tel"
+required = false
+autocomplete = "tel"
+
+[[fields]]
+name = "address"
+label = "Adresse (Straße, Hausnummer, PLZ und Ort)"
+type = "textarea"
+required = true
+autocomplete = "street-address"
+wide = true
+rows = 2
+
+[[fields]]
+name = "category"
+label = "Kategorie"
+type = "select"
+required = true
+placeholder = "Bitte auswählen"
+options = [
+  { value = "motor", label = "Motor", fields = [
+    { name = "subcategory", label = "Thema", type = "select", required = true, options = [
+      { value = "reparatur", label = "Reparatur", fields = [
+        { name = "motor_problem", label = "Was soll repariert werden?", type = "textarea", required = true, wide = true, rows = 3 },
+        { name = "vehicle_model", label = "Fahrzeugmodell", type = "text", required = false },
+        { name = "repair_scope", label = "Bereich", type = "select", required = true, options = [
+          { value = "mechanik", label = "Mechanik", fields = [
+            { name = "repair_detail", label = "Welche mechanische Reparatur?", type = "textarea", required = true, wide = true, rows = 3 },
+          ] },
+          { value = "elektrik", label = "Elektrik" },
+        ] },
+      ] },
+      { value = "wartung", label = "Wartung" },
+      { value = "diagnose", label = "Diagnose" },
+      { value = "tuning", label = "Tuning" },
+      { value = "sonstige", label = "Sonstige", fields = [
+        { name = "subcategory_details", label = "Was ist Ihr Anliegen zum Thema Sonstige?", type = "textarea", required = true, wide = true, rows = 3 },
+      ] },
+    ] },
+  ] },
+  { value = "auspuff", label = "Auspuff", fields = [
+    { name = "subcategory", label = "Thema", type = "select", required = true, options = [
+      { value = "reparatur", label = "Reparatur" },
+      { value = "austausch", label = "Austausch" },
+      { value = "tuning", label = "Tuning" },
+      { value = "pruefung", label = "Prüfung" },
+      { value = "sonstige", label = "Sonstige", fields = [
+        { name = "subcategory_details", label = "Was ist Ihr Anliegen zum Thema Sonstige?", type = "textarea", required = true, wide = true, rows = 3 },
+      ] },
+    ] },
+  ] },
+  { value = "sonstige", label = "Sonstige", fields = [
+    { name = "category_details", label = "Was ist Ihr Anliegen?", type = "textarea", required = true, wide = true, rows = 3 },
+  ] },
+]
+
+[[fields]]
+name = "message"
+label = "Anmerkungen und Fragen"
+type = "textarea"
+required = false
+wide = true
+rows = 5

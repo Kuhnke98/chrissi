@@ -1,0 +1,126 @@
+.contact-form-container {
+  margin: 2rem 0;
+}
+
+.contact-form {
+  max-width: 52rem;
+}
+
+.contact-form-note {
+  padding: 1rem;
+  border-inline-start: 4px solid var(--primary-color, #2d96bd);
+  background: var(--code-background-color, rgba(127, 127, 127, 0.1));
+}
+
+.contact-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.contact-form-field {
+  min-width: 0;
+}
+
+.contact-form-field-wide {
+  grid-column: 1 / -1;
+}
+
+.contact-form-field label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+}
+
+.contact-form-field label span,
+.contact-form-required-note {
+  font-size: 0.9em;
+  font-weight: 400;
+}
+
+.contact-form-field input,
+.contact-form-field select,
+.contact-form-field textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.7rem 0.8rem;
+  color: inherit;
+  font: inherit;
+  border: 1px solid var(--global-border-color, #888);
+  border-radius: 0.35rem;
+  background: var(--global-background-color, #fff);
+}
+
+.contact-form-field textarea {
+  resize: vertical;
+}
+
+.contact-form-field input:focus,
+.contact-form-field select:focus,
+.contact-form-field textarea:focus,
+.contact-form-submit:focus-visible,
+.contact-form-dialog button:focus-visible {
+  outline: 3px solid var(--primary-color, #2d96bd);
+  outline-offset: 2px;
+}
+
+.contact-form-field[hidden] {
+  display: none;
+}
+
+.contact-form-branch {
+  grid-column: 1 / -1;
+}
+
+.contact-form-branch[hidden] {
+  display: none;
+}
+
+.contact-form-required-note {
+  margin: 1.25rem 0 0.75rem;
+}
+
+.contact-form-submit,
+.contact-form-dialog button {
+  padding: 0.7rem 1.2rem;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  border: 0;
+  border-radius: 0.35rem;
+  background: var(--primary-color, #2d96bd);
+  cursor: pointer;
+}
+
+.contact-form-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.contact-form-dialog {
+  width: min(32rem, calc(100% - 3rem));
+  padding: 1.5rem;
+  color: inherit;
+  border: 1px solid var(--global-border-color, #888);
+  border-radius: 0.5rem;
+  background: var(--global-background-color, #fff);
+}
+
+.contact-form-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.contact-form-noscript {
+  margin-top: 1rem;
+}
+
+@media (max-width: 42rem) {
+  .contact-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .contact-form-field-wide {
+    grid-column: auto;
+  }
+}
