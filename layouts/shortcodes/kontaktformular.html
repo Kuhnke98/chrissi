@@ -3,6 +3,10 @@
 {{- if eq (lower $action) "null" -}}
   {{- $action = "" -}}
 {{- end -}}
+{{- $isWeb3Forms := eq $action "https://api.web3forms.com/submit" -}}
+{{- $web3forms := $form.web3forms | default dict -}}
+{{- $hcaptcha := $form.hcaptcha | default dict -}}
+{{- $hcaptchaEnabled := and $hcaptcha.enabled (or (not $action) $isWeb3Forms) -}}
 {{- $mode := "test" -}}
 {{- if $action -}}
   {{- $mode = "live" -}}
@@ -13,10 +17,14 @@
 {{ $inlineStyles }}
 <p data-contact-form-status role="status">Das Kontaktformular wird vorbereitet. Dafür ist JavaScript erforderlich.</p>
 <div class="contact-form-container" data-contact-form-container hidden>
-  <form class="contact-form" method="post" data-contact-form data-mode="{{ $mode }}" data-action="{{ $action }}" aria-describedby="contact-form-note">
+  <form class="contact-form" method="post" data-contact-form data-mode="{{ $mode }}" data-action="{{ $action }}" data-web3forms="{{ $isWeb3Forms }}" data-hcaptcha-enabled="{{ $hcaptchaEnabled }}" data-hcaptcha-sitekey="{{ if $hcaptchaEnabled }}{{ $hcaptcha.sitekey }}{{ end }}" data-hcaptcha-theme="{{ $hcaptcha.theme | default "light" }}" data-hcaptcha-size="{{ $hcaptcha.size | default "normal" }}" data-hcaptcha-language="{{ $hcaptcha.language | default "de" }}" aria-describedby="contact-form-note">
     <p id="contact-form-note" class="contact-form-note">
-      {{- if $action -}}
+      {{- if $isWeb3Forms -}}
+        Beim Absenden werden Ihre Angaben an Web3Forms übermittelt. Wenn alle Pflichtfelder ausgefüllt sind, öffnet sich hCaptcha erst nach Klick auf „Anfrage senden“.
+      {{- else if $action -}}
         Beim Absenden werden Ihre Angaben an den konfigurierten Formularanbieter übermittelt – auch in der lokalen Vorschau.
+      {{- else if $hcaptchaEnabled -}}
+        Testmodus: Beim Senden erscheint nur eine Bestätigung; Ihre Angaben werden nicht übertragen oder gespeichert. Wenn alle Pflichtfelder ausgefüllt sind, öffnet sich hCaptcha erst nach Klick auf „Anfrage senden“.
       {{- else -}}
         Testmodus: Beim Senden erscheint nur eine Bestätigung. Ihre Angaben werden nicht übertragen oder gespeichert.
       {{- end -}}
@@ -26,9 +34,28 @@
       {{- partial "contact-form/fields.html" (dict "fields" $form.fields "disabled" false "path" "root") -}}
     </div>
 
+    {{- if $isWeb3Forms }}
+    <input type="hidden" name="access_key" value="{{ $web3forms.access_key }}">
+    <input type="hidden" name="subject" value="{{ $web3forms.subject | default "Neue Kontaktanfrage über die Website" }}">
+    <input type="hidden" name="from_name" value="{{ $web3forms.from_name | default "Kontaktformular" }}">
+    {{- end }}
+
     <p class="contact-form-required-note"><span aria-hidden="true">*</span> Pflichtfeld</p>
     <button class="contact-form-submit" type="submit" disabled>Anfrage senden</button>
   </form>
+
+  {{- if $hcaptchaEnabled }}
+  <div class="contact-form-captcha-modal" data-contact-captcha-modal hidden>
+    <div class="contact-form-captcha-backdrop" data-contact-captcha-backdrop></div>
+    <section class="contact-form-captcha-panel" data-contact-captcha-panel role="dialog" aria-modal="true" aria-labelledby="contact-captcha-title" aria-describedby="contact-captcha-status" tabindex="-1">
+      <h2 id="contact-captcha-title">Bitte bestätigen Sie Ihre Anfrage</h2>
+      <p id="contact-captcha-status" data-contact-captcha-status role="status">hCaptcha wird geladen …</p>
+      <div class="contact-form-captcha-widget" data-contact-captcha-widget hidden></div>
+      <button type="button" class="contact-form-captcha-load" data-contact-captcha-load hidden>hCaptcha erneut laden</button>
+      <button type="button" class="contact-form-captcha-cancel" data-contact-captcha-cancel>Abbrechen</button>
+    </section>
+  </div>
+  {{- end }}
 
   <dialog class="contact-form-dialog" data-contact-dialog aria-labelledby="contact-dialog-title" aria-describedby="contact-dialog-message">
     <h2 id="contact-dialog-title" data-contact-dialog-title>Lokaler Testmodus</h2>

@@ -16,7 +16,7 @@
     {{- end }}
   </select>
   {{- else }}
-  <input id="{{ $id }}" name="{{ $name }}" type="{{ $type }}" data-contact-field data-required="{{ $field.required }}"{{ with $field.autocomplete }} autocomplete="{{ . }}"{{ end }}{{ with $field.placeholder }} placeholder="{{ . }}"{{ end }}{{ if $disabled }} disabled{{ else if $field.required }} required{{ end }}>
+  <input id="{{ $id }}" name="{{ $name }}" type="{{ $type }}" data-contact-field data-required="{{ $field.required }}"{{ if eq $type "email" }} pattern="[^@\s]+@[^@\s.]+(\.[^@\s.]+)*\.[^@\s.]{2,}" title="Bitte geben Sie eine gültige E-Mail-Adresse mit Domainendung ein."{{ end }}{{ with $field.autocomplete }} autocomplete="{{ . }}"{{ end }}{{ with $field.placeholder }} placeholder="{{ . }}"{{ end }}{{ if $disabled }} disabled{{ else if $field.required }} required{{ end }}>
   {{- end }}
 </div>
   {{- if and (eq $type "select") $field.options }}

@@ -2,6 +2,21 @@
 # Eine Anbieter-URL aktiviert den POST-Versand auch in der lokalen Hugo-Vorschau.
 action = ""
 
+[web3forms]
+# Der Access Key ist öffentlich im erzeugten HTML sichtbar; kein Secret eintragen.
+access_key = ""
+subject = "Neue Kontaktanfrage über die Website"
+from_name = "Kontaktformular"
+
+[hcaptcha]
+# Im Testmodus oder bei Web3Forms verfügbar; wird erst nach Klick auf „Anfrage senden“ angefragt.
+enabled = true
+# Web3Forms-Sitekey für den kostenlosen Plan; bezahlte Pläne können eigene Sitekeys nutzen.
+sitekey = "50b2fe65-b00b-4b9e-ad62-3ba471098be2"
+theme = "light"
+size = "normal"
+language = "de"
+
 [[fields]]
 name = "salutation"
 label = "Anrede"

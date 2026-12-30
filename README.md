@@ -75,6 +75,10 @@ Die Leistungen sind im Menü Unterpunkte des Eintrags „Leistungen“: Am Deskt
 
 Das Formular auf der Kontaktseite wird vollständig aus `data/kontaktformular.toml` aufgebaut; die übrigen Website-Einstellungen bleiben in `hugo.toml`. Die Reihenfolge der `[[fields]]`-Einträge in der separaten TOML-Datei bestimmt die Reihenfolge der Felder. Für jedes Feld legst du `name` (technischer Feldname für den Anbieter), `label`, `type` (`text`, `email`, `tel`, `textarea` oder `select`) und `required` (`true`/`false`) fest. Optional sind `autocomplete`, `placeholder`, `wide` und bei Textfeldern `rows`. Auswahlfelder bekommen ihre Einträge über `options` als Liste aus `{ value = "…", label = "…" }`.
 
+E-Mail-Felder prüfen zusätzlich zum Browserformat eine Domain-Endung mit mindestens zwei Zeichen, damit Eingaben wie `a@b` abgewiesen werden. Das prüft nur das Format; ob das Postfach existiert oder erreichbar ist, lässt sich erst durch eine Bestätigung per E-Mail feststellen.
+
+Nach dem Verlassen eines Formularfelds wird dessen Browser-Validität geprüft; ungültige Felder erhalten einen roten Rahmen und `aria-invalid`. Beim Korrigieren verschwindet die Markierung. Das gilt auch für ausgefüllte optionale Felder: Ist ein optionales Feld ungültig, bleibt der Absende-Button gesperrt.
+
 Jede Auswahloption kann wiederum eine Liste `fields` enthalten. Diese Felder erscheinen erst, wenn die zugehörige Option ausgewählt wurde; sie dürfen selbst wieder Dropdowns mit Optionen und Folgefeldern enthalten. So lassen sich beliebige Kaskaden und mehrere Felder pro Auswahl definieren. „Sonstige“ ist dabei kein Sonderfall mehr: Lege dafür einfach eine Option mit diesem Label und die gewünschten Folgefelder an. Beispiel für eine Kategorie mit Dropdown und mehreren Feldern unter „Reparatur“:
 
 ```toml
@@ -93,11 +97,37 @@ Jede Auswahloption kann wiederum eine Liste `fields` enthalten. Diese Felder ers
 
 Füge das Beispiel innerhalb der `options = [`-Liste des Feldes `category` in `data/kontaktformular.toml` ein. Für solche Änderungen musst du weder Formularskript noch HTML-Template bearbeiten. Versteckte, nicht ausgewählte Zweige werden deaktiviert und ihre Inhalte beim Wechsel zurückgesetzt. Verwende eindeutige `name`-Werte für Felder, die gleichzeitig sichtbar sein können; in gegenseitig ausschließenden Zweigen darf derselbe Name wiederverwendet werden, wenn der Anbieter ein gemeinsames Feld erwartet. Prüfe, dass Feldnamen und -typen zum Formularanbieter passen. Bei Änderungen an Feldern oder erhobenen Daten musst du außerdem Datenschutzerklärung und Anbieter-Einstellungen anpassen.
 
-Standardmäßig ist kein Versanddienst eingerichtet. Ist `action` in `data/kontaktformular.toml` leer (`action = ""`) oder als Text `"null"` eingetragen, zeigt „Senden“ nur einen lokalen Testdialog; die Angaben werden nicht übertragen oder gespeichert. Sobald dort eine Endpunkt-URL steht, entscheidet allein diese URL über den Versand: Auch `hugo-wrapper.cmd server` und `./hugo-wrapper.sh server` senden dann per POST an den Anbieter. Lass `action` während des Entwurfs leer, damit keine Testanfragen beim Anbieter landen.
+Standardmäßig ist kein Versanddienst eingerichtet. Ist `action` in `data/kontaktformular.toml` leer (`action = ""`) oder als Text `"null"` eingetragen, zeigt „Senden“ nur einen lokalen Testdialog; die Angaben werden nicht übertragen oder gespeichert. Sobald dort eine Endpunkt-URL steht, entscheidet diese URL über den Versand: Auch `hugo-wrapper.cmd server` und `./hugo-wrapper.sh server` senden dann per POST an den Anbieter. Lass `action` während des Entwurfs leer, damit keine Testanfragen beim Anbieter landen.
 
-Trage für den echten Versand die vom Anbieter erhaltene Endpunkt-URL bei `action` ein, zum Beispiel `action = "https://formspree.io/f/DEINE_FORMULAR_ID"`. Das Formular sendet im Hintergrund und verlässt die Seite nicht. Es wartet auf die HTTP-Antwort des Anbieters: Bei erfolgreicher HTTP-Antwort wird eine Bestätigung angezeigt und das Formular geleert; bei einer Ablehnung oder einem Netzwerkfehler erscheint eine Fehlermeldung und die Eingaben bleiben zum Korrigieren erhalten. Ein Netzwerkfehler schließt nicht sicher aus, dass der Anbieter die Anfrage bereits erhalten hat – prüfe im Zweifel erst beim Anbieter, bevor du erneut sendest. Die Rückmeldung bestätigt eine erfolgreiche HTTP-Antwort, nicht die anschließende Bearbeitung der Anfrage.
+Für **Web3Forms** trägst du dessen Access Key und Einstellungen in `data/kontaktformular.toml` ein und setzt die `action` exakt auf:
 
-Der Anbieter muss browserseitige Anfragen von der Website erlauben (CORS), POST akzeptieren und bei Erfolg einen HTTP-Status im Bereich `2xx` zurückgeben; die Website zeigt keine vom Anbieter gelieferten HTML-Antworten an. Richte das Formular beim Anbieter zuerst ein und beachte dessen Vorgaben. Ergänze vor Aktivierung die Datenschutzerklärung um Anbieter, Verarbeitungszweck, Rechtsgrundlage, Empfänger, Speicherfristen und mögliche Drittlandübermittlungen und prüfe die Anforderungen fachkundig. Keine echten personenbezogenen Daten in einem Testlauf verwenden.
+```toml
+action = "https://api.web3forms.com/submit"
+
+[web3forms]
+access_key = "DEIN_WEB3FORMS_ACCESS_KEY"
+subject = "Neue Kontaktanfrage über die Website"
+from_name = "Kontaktformular"
+
+[hcaptcha]
+enabled = true
+sitekey = "50b2fe65-b00b-4b9e-ad62-3ba471098be2"
+theme = "light"
+size = "normal"
+language = "de"
+```
+
+Der Beispiel-Sitekey ist Web3Forms' Sitekey für den kostenlosen Plan. Bei einem bezahlten Tarif kannst du den eigenen öffentlichen hCaptcha-Sitekey eintragen; ein hCaptcha-Secret gehört niemals in TOML, HTML oder JavaScript. Der Web3Forms-Access Key wird ebenfalls im veröffentlichten HTML sichtbar und ist kein geheimes Passwort. Beschränke ihn, sofern dein Anbieter-Konto das anbietet, auf deine Website und prüfe die Schutz- und Nutzungsbedingungen.
+
+Aktiviere hCaptcha außerdem in den Einstellungen des Web3Forms-Formulars. Der Absende-Button ist verfügbar, sobald alle aktuell sichtbaren Pflichtfelder gültig ausgefüllt sind. Erst wenn die Person dann auf **„Anfrage senden“** klickt, öffnet sich das hCaptcha-Popup und die Verbindung zu hCaptcha wird hergestellt. Das CAPTCHA lässt sich mit einem Klick auf den abgedunkelten Bereich oder **„Abbrechen“** schließen. Nach erfolgreicher Bestätigung wird die Test-Rückmeldung angezeigt oder die konfigurierte Anfrage versendet; ein abgelaufenes CAPTCHA muss erneut gelöst werden. Bei einem Ladefehler erscheint im Popup eine Schaltfläche zum erneuten Laden. Meldet das geladene Widget einen Fehler, zeigt das Popup nun auch den Fehlercode: `network-error` weist auf Verbindung, Firewall oder Browser-Erweiterungen hin; `invalid-data` deutet meist auf einen falschen Sitekey oder eine nicht freigegebene Domain hin. Bei leerer `action` gilt das gleiche Verhalten im Testmodus: Du kannst das Widget lokal ausprobieren, ohne Formularangaben an Web3Forms zu senden; das CAPTCHA-Token wird dort nicht serverseitig geprüft. `enabled`, `sitekey`, `theme`, `size` und `language` lassen sich in der `[hcaptcha]`-Tabelle anpassen. Setze `enabled = false`, wenn kein CAPTCHA verwendet werden soll und Web3Forms entsprechend konfiguriert ist.
+
+Beachte: Der externe hCaptcha-Aufruf erfolgt erst nach gültigem Ausfüllen der Pflichtfelder und einem Klick auf **„Anfrage senden“**. Dabei können Daten wie die IP-Adresse an hCaptcha übertragen werden, auch wenn die Person anschließend abbricht. Prüfe vor Veröffentlichung die Anbieterinformationen, Rechtsgrundlage und Datenschutzerklärung fachkundig; der Formularhinweis weist ebenfalls auf die externe Verbindung hin.
+
+Die Formularantwort wird im Hintergrund verarbeitet, die Seite bleibt geöffnet. Bei Web3Forms gilt die Anfrage nur dann als erfolgreich, wenn sowohl der HTTP-Status erfolgreich ist als auch die JSON-Antwort `success = true` enthält. Bei Ablehnung oder Netzwerkfehler erscheint eine Fehlermeldung, Eingaben bleiben erhalten und das CAPTCHA muss erneut bestätigt werden. Ein Netzwerkfehler schließt nicht sicher aus, dass der Anbieter die Anfrage bereits erhalten hat – prüfe im Zweifel erst beim Anbieter, bevor du erneut sendest. Die Rückmeldung bestätigt eine erfolgreiche Annahme durch den Anbieter, nicht die anschließende Bearbeitung der Anfrage.
+
+Für andere Formularanbieter trägst du deren Endpunkt-URL bei `action` ein, zum Beispiel `action = "https://formspree.io/f/DEINE_FORMULAR_ID"`. Das Formular sendet im Hintergrund und verlässt die Seite nicht. Bei anderen Anbietern wird wie bisher eine erfolgreiche HTTP-Antwort als Erfolg gewertet. Der Anbieter muss browserseitige Anfragen von deiner Website erlauben (CORS) und POST akzeptieren.
+
+Richte das Formular beim Anbieter zuerst ein und beachte dessen Vorgaben. Ergänze vor Aktivierung die Datenschutzerklärung um Anbieter, Verarbeitungszweck, Rechtsgrundlage, Empfänger, Speicherfristen und mögliche Drittlandübermittlungen und prüfe die Anforderungen fachkundig. Keine echten personenbezogenen Daten in einem Testlauf verwenden.
 
 ## Impressum, Datenschutz und Cookies
 
